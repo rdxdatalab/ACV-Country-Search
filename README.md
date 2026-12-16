@@ -1,2 +1,2 @@
 # ACV-Country-Search
-Live applet for the Autologous Country Vector (ACV). Query custom country data sets. Free to use and download csv files.
+Live applet for the Autologous Country Vector (ACV) 2006-2025. Query custom country data sets. Open access, free to use and download csv files.
