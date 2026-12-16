@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACV Country Search</title>
+<meta name="claude:search" content="ACV Country Search: a browser-only query tool for the Autologous Country Vector (ACV) dataset, 2006 to 2025, covering 195 countries. Pick countries or population-weighted regional averages and a measure (ACV for WPI-1 to WPI-4 under the Equilibrium, Prosperity and Adversity Cases, Country Level, Country Gradient, Country Momentum, Country Dynamism and input data) to see multi-year trend lines, a snapshot table with ranks, and data-quality flags. Results and the plain data workbook can be downloaded as CSV or XLSX.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceef6);--mute:light-dark(#5d6170,#9ea3b8);
+--acc:light-dark(#1d2bd8,#8d97ff);--line:light-dark(#e3e5ec,#262a3d);--axis:light-dark(#c2c5cf,#3d4258);
+--panel:light-dark(#f4f5f8,#151728);--chip:light-dark(#ffffff,#1c1f33);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef);--s8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+h3{font-size:19px;margin:18px 0 6px}
+a{color:var(--acc)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.draft{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:1px 8px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);border-radius:10px;padding:18px}
+aside h3:first-child{margin-top:0}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:12px 0 4px}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--chip)}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--axis);background:var(--chip);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18);font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{font-size:13px;padding:6px 4px}
+.seg button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc)}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:14px}
+.chip i{width:12px;height:12px;border-radius:50%;flex:none}
+.chip button{min-height:32px;min-width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+#finding{font-family:Spectral,Georgia,serif;font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin:0 0 4px}
+#sub{color:var(--mute);margin:0 0 12px;font-size:14px}
+.chartbox{position:relative}
+svg{display:block;width:100%;height:clamp(280px,42vw,440px);overflow:visible}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg .lab{fill:var(--ink);font-weight:500}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;min-width:180px;z-index:2}
+#tip b{display:block;margin-bottom:4px}
+#tip div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#tip span.k{display:inline-flex;gap:6px;align-items:center}
+#tip i{width:10px;height:10px;border-radius:50%;flex:none}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ink);display:inline-block}
+.dot.o{background:var(--bg);border:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td sup{color:var(--acc);font-weight:600;margin-left:2px}
+td.na{color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#msg{font-size:14px;color:var(--mute);min-height:1.4em}
+section.band{border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 40px}
+.cols p,.cols li{max-width:70ch}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+dt{font-weight:600;color:var(--acc)}dd{margin:0}
+.guess{background:light-dark(#fff6d6,#2b2614);border-radius:8px;padding:12px 14px;font-size:14px}
+#loading{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){svg path.ln{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="draft">Draft for review · data edition draft 4</span>
+<h1>ACV Country Search</h1>
+<p id="fs" hidden><a id="fsa" href="#" target="_blank" rel="noopener">Open full screen</a></p>
+<p>The ACV database covers 195 countries for the years 2006 to 2025. Note: historical data series provide trends over multiple years, and open markers indicate interpolated estimates.</p>
+</div></header>
+
+<main class="band" style="padding-top:12px"><div class="wrap grid">
+<aside aria-label="Query">
+<h3>Countries</h3>
+<label for="cin">Add a country</label>
+<input id="cin" list="clist" placeholder="Type a country name" autocomplete="off">
+<datalist id="clist"></datalist>
+<label for="gsel">Add a regional average (population weighted)</label>
+<select id="gsel"><option value="">Choose a region or subregion</option></select>
+<div id="chips"></div>
+<p class="hint">Select up to 8 lines.</p>
+
+<h3>Measure</h3>
+<label for="msel">Index</label>
+<select id="msel"></select>
+<div id="scen">
+<label>Scenario weights</label>
+<div class="seg" role="group" aria-label="Scenario">
+<button data-s="Eq" id="sEq">Equilibrium</button><button data-s="Pr" id="sPr">Prosperity</button><button data-s="Ad" id="sAd">Adversity</button>
+</div>
+</div>
+<div class="row2">
+<div><label for="y0">From</label><select id="y0"></select></div>
+<div><label for="y1">To</label><select id="y1"></select></div>
+</div>
+</aside>
+
+<div>
+<p id="loading">Loading data…</p>
+<h2 id="finding"></h2>
+<p id="sub"></p>
+<div class="chartbox"><svg id="chart" role="img" aria-label="Trend chart"></svg><div id="tip"></div></div>
+<div class="key"><span><i class="dot"></i>All inputs published</span><span><i class="dot o"></i>Includes interpolated estimates</span></div>
+</div>
+</div></main>
+
+<section class="band"><div class="wrap">
+<h2 id="snapT">Snapshot</h2>
+<p class="hint" id="snapH"></p>
+<div class="scroll"><table id="snap"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Results and downloads</h2>
+<div class="actions">
+<button class="pri" id="dlRes">Download results (CSV)</button>
+<button id="dlAll">Download all measures for selection (CSV)</button>
+<button id="cpRes">Copy results</button>
+<button id="dlX">Download plain data workbook (XLSX)</button>
+</div>
+<p id="msg" role="status"></p>
+<div class="scroll"><table id="res"></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>About the measures</h2>
+<div class="cols">
+<div>
+<h3>Vector</h3>
+<p>ACV = v1·α + v2·β + v3·γ, where α is the C-1 Country Level (one per World Progress Indicator, WPI-1 to WPI-4), β is the C-2 Country Gradient and γ is the C-3 Country Momentum. Weights follow the World Duration table: Equilibrium Case 0.70/0.15/0.15, Prosperity Case 0.90/0.05/0.05, Adversity Case 0.30/0.35/0.35.</p>
+<h3>Components</h3>
+<dl>
+<dt>C-1</dt><dd>Country Level is a composite value of the Liberty function and Redistribution function. These estimates are calculated according to ACV Alpha Selection (EPRI, EGDI, USDI, PPPI), subject to forecasts of World Duration.</dd>
+<dt>C-2</dt><dd>Country Gradient evaluates composite values for principal factors of country development, namely quality of government and Country Dynamism. These data are drawn from global indices for world governance and levels of economic freedom.</dd>
+<dt>C-3</dt><dd>Country Momentum indicates residual factors of autonomy of citizens measured by levels of political participation and quality of anti-corruption programs.</dd>
+<dt>DYI</dt><dd>The Country Dynamism is an estimate of the level of economic freedom relative to comparative standards of national governance. DYI may be positive, neutral or negative.</dd>
+</dl>
+</div>
+<div>
+<h3>Flags</h3>
+<dl id="flags"></dl>
+<p>Status is per country-year: Complete when every input is published, Provisional when some are interpolated or carried forward, Incomplete when an input is missing (some ACV values are then blank).</p>
+<h3>Sources</h3>
+<p>UN DESA E-Government Survey (EGDI, EPRI); World Bank WDI (GNI per capita) and Worldwide Governance Indicators (mean of six dimensions); Fraser Institute, Economic Freedom of the World; Transparency International, Corruption Perceptions Index. PPID: political participation category of the Economist Intelligence Unit Democracy Index (EIU, Democracy Index reports 2006–2024; 2007 and 2009 interpolated, 2025 repeats 2024).</p>
+<h3>Regional averages</h3>
+<p>Regional and subregional values are population-weighted means. For each year, the basket is the countries in the group that have the value for that year (for ACV, all inputs available), weighted by their population that year. Population: World Bank WDI, total population (SP.POP.TOTL), 2006–2025; Taiwan, which the World Bank does not report, uses approximate official year-end figures.</p>
+<p class="guess">Draft choices to confirm: the page opens on Australia, New Zealand and the Oceania average; ranks put the highest value first; the Snapshot C-1 column follows the WPI of the selected index (WPI-1 otherwise).</p>
+</div>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// Hosting settings: xlsx = places to fetch the workbook from (first that works); xlsxLink = an https link to open instead (e.g. a Google Drive file).
+const CFG={xlsx:['/_blob/d0b3e3d536afec622cae20fb22bc15e9','data/ACV_Data_2006-2025_plain.xlsx'],xlsxLink:''};
+const INL=id=>{const e=document.getElementById(id);return e?JSON.parse(e.textContent):null};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SC={Eq:[.70,.15,.15],Pr:[.90,.05,.05],Ad:[.30,.35,.35]};
+const SN={Eq:'Equilibrium Case',Pr:'Prosperity Case',Ad:'Adversity Case'};
+const FL={P:'Published',I:'Interpolated between published values',C:'Carried forward from the last published year',D:'CPI 2006–2011 under the pre-2012 TI method (from the 2019 Main DB)',M:'Missing'};
+const C2D=['WGI','EFWI'],C3D=['PPID','CPI'];
+// measure: key (column, or with {s} for scenario), label, short, deps, fmt
+const M=[
+ {g:'ACV',k:'ACV_WP1_{s}',l:'ACV WPI-1 (EPRI)',h:'ACV WPI-1 (EPRI)',w:1,d:['EPRI',...C2D,...C3D],f:3},
+ {g:'ACV',k:'ACV_WP2_{s}',l:'ACV WPI-2 (EGDI)',h:'ACV WPI-2 (EGDI)',w:2,d:['EGDI',...C2D,...C3D],f:3},
+ {g:'ACV',k:'ACV_WP3_{s}',l:'ACV WPI-3 (USDI)',h:'ACV WPI-3 (USDI)',w:3,d:['USDI',...C2D,...C3D],f:4},
+ {g:'ACV',k:'ACV_WP4_{s}',l:'ACV WPI-4 (PPPI)',h:'ACV WPI-4 (PPPI)',w:4,d:['PPPI',...C2D,...C3D],f:4},
+ {g:'C-1 Country Level (α)',k:'EPRI',l:'WPI-1: EPRI (e-Participation)',h:'C-1 Country Level WPI-1 (EPRI)',w:1,d:['EPRI'],f:3},
+ {g:'C-1 Country Level (α)',k:'EGDI',l:'WPI-2: EGDI (e-Government)',h:'C-1 Country Level WPI-2 (EGDI)',w:2,d:['EGDI'],f:3},
+ {g:'C-1 Country Level (α)',k:'a_USDI',l:'WPI-3: USDI',h:'C-1 Country Level WPI-3 (USDI)',w:3,d:['USDI'],f:'p'},
+ {g:'C-1 Country Level (α)',k:'a_PPPI',l:'WPI-4: PPPI',h:'C-1 Country Level WPI-4 (PPPI)',w:4,d:['PPPI'],f:'p'},
+ {g:'C-2 and C-3',k:'C2',l:'C-2 Country Gradient',d:C2D,f:3},
+ {g:'C-2 and C-3',k:'C3',l:'C-3 Country Momentum (AUTI)',d:C3D,f:3},
+ {g:'C-2 and C-3',k:'DYI',l:'Country Dynamism (DYI)',d:C2D,f:2},
+ {g:'Input data',k:'PPID',l:'Political Participation',d:['PPID'],f:2},
+ {g:'Input data',k:'CPI',l:'Perceptions of Corruption',d:['CPI'],f:0},
+ {g:'Input data',k:'WGI',l:'World Governance Indicators',d:['WGI'],f:1},
+ {g:'Input data',k:'EFWI',l:'Economic Freedoms',d:['EFWI'],f:2},
+ {g:'Input data',k:'USDI',l:'GNI per Capita (USD, Atlas)',d:['USDI'],f:'n'},
+ {g:'Input data',k:'PPPI',l:'GNI per Capita (PPP, Intnl$)',d:['PPPI'],f:'n'},
+];
+const COLORS=[1,2,3,4,5,6,7,8].map(i=>`var(--s${i})`);
+let COLS,ROWS=[],BY={},CTRY=[],GROUPS=[],POP={};
+let st={sel:[{t:'c',id:'AUS'},{t:'c',id:'NZL'},{t:'g',id:'Oceania'}],m:0,s:'Eq',y0:2006,y1:2025};
+try{const v=JSON.parse(localStorage.getItem('acv-q1')||'null');if(v&&v.sel)st=Object.assign(st,v)}catch(e){}
+const save=()=>{try{localStorage.setItem('acv-q1',JSON.stringify(st))}catch(e){}};
+
+const col=m=>m.k.replace('{s}',st.s);
+const fmt=(v,f)=>v==null||Number.isNaN(v)?'–':f==='n'?Math.round(v).toLocaleString('en'):f==='p'?v.toPrecision(3):v.toFixed(f);
+const get=(iso,y)=>BY[iso]&&BY[iso][y];
+const ptFlags=(r,m)=>m.d.map(k=>r[k+'_flag']).filter(f=>f&&f!=='P');
+const nameOf=s=>s.t==='c'?(get(s.id,2025)||{}).country:s.id+' average';
+
+function series(s,m){
+ const c=col(m),out=[];
+ for(let y=st.y0;y<=st.y1;y++){
+  if(s.t==='c'){const r=get(s.id,y);if(!r)continue;out.push({y,v:r[c],fl:ptFlags(r,m),st:r.status});}
+  else{const mem=CTRY.filter(x=>x.region===s.id||x.subregion===s.id);let sum=0,wt=0,n=0,prov=0;
+   for(const x of mem){const r=get(x.iso3,y),w=(POP[x.iso3]||[])[y-2006];if(r&&r[c]!=null&&w){sum+=r[c]*w;wt+=w;n++;if(ptFlags(r,m).length)prov++}}
+   out.push({y,v:wt?sum/wt:null,fl:prov?['avg']:[],n,of:mem.length,prov});}
+ }
+ return out;
+}
+function rankOf(iso,y,c){
+ const vals=CTRY.map(x=>[x.iso3,(get(x.iso3,y)||{})[c]]).filter(a=>a[1]!=null).sort((a,b)=>b[1]-a[1]);
+ const i=vals.findIndex(a=>a[0]===iso);return i<0?null:[i+1,vals.length];
+}
+
+function render(){
+ save();
+ const m=M[st.m];
+ $('msel').value=st.m;$('y0').value=st.y0;$('y1').value=st.y1;
+ const isA=m.k.includes('{s}');$('scen').style.display=isA?'':'none';
+ for(const k in SC)$('s'+k).setAttribute('aria-pressed',k===st.s);
+  $('chips').innerHTML=st.sel.map((s,i)=>`<span class="chip"><i style="background:${COLORS[i]}"></i>${esc(nameOf(s))}<button data-i="${i}" aria-label="Remove ${esc(nameOf(s))}">×</button></span>`).join('');
+ const hd=(m.h||m.l)+(isA?` ${SN[st.s]}`:''),lab=(m.h||m.l)+(isA?`, ${SN[st.s]}`:'');
+ const S=st.sel.map((s,i)=>({s,i,name:nameOf(s),pts:series(s,m)}));
+ // headline
+ const h=S.find(x=>x.s.t==='c')||S[0];
+ if(h){const p=h.pts.filter(p=>p.v!=null);
+  if(p.length>1){const a=p[0],b=p[p.length-1],dir=b.v>a.v?'rose':b.v<a.v?'fell':'held';
+   let t=`${h.name} ${hd} ${dir} from ${fmt(a.v,m.f)} in ${a.y} to ${fmt(b.v,m.f)} in ${b.y}`;
+   if(h.s.t==='c'){const r=rankOf(h.s.id,b.y,col(m));if(r)t+=`, ranking ${r[0]} of ${r[1]}`}
+   $('finding').textContent=t+'.';
+  }else $('finding').textContent=`${h.name}: not enough ${hd} values in ${st.y0}–${st.y1}.`;
+ }else $('finding').textContent='Add a country to start.';
+ $('sub').textContent=`${lab}, ${st.y0}–${st.y1}. Hover or tap the chart for values and flags.`;
+ S.forEach(x=>x.col=COLORS[x.i]);
+ window._S=S;draw();snap(m);table(S,m,lab);
+}
+
+function draw(){
+ const svg=$('chart'),S=window._S||[],m=M[st.m];
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const lab=S.length<=4&&W>520;const pr=lab?130:16,pl=56,pt=12,pb=30;
+ const all=S.flatMap(x=>x.pts.map(p=>p.v)).filter(v=>v!=null);
+ if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">No values for this selection</text>`;return}
+ let lo=Math.min(...all),hi=Math.max(...all);if(lo===hi){lo-=1e-6;hi+=1e-6}
+ const pad=(hi-lo)*.08;lo-=pad;hi+=pad;if(lo<0&&Math.min(...all)>=0)lo=0;
+ const X=y=>pl+(st.y1===st.y0?.5:(y-st.y0)/(st.y1-st.y0))*(W-pl-pr),Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+ // ticks
+ const step=10**Math.floor(Math.log10((hi-lo)/4)),mult=[1,2,5,10].find(k=>(hi-lo)/(step*k)<=5)||10,tk=step*mult;
+ let g='';
+ for(let v=Math.ceil(lo/tk)*tk;v<=hi;v+=tk){const y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end">${esc(m.f==='n'?Math.round(v).toLocaleString('en'):m.f==='p'?v.toPrecision(2):+v.toFixed(4))}</text>`}
+ const ys=st.y1-st.y0,yt=ys>12?(W<500?5:2):1;
+ for(let y=st.y0;y<=st.y1;y++)if((y-st.y0)%yt===0||(y===st.y1&&(y-st.y0)%yt>yt/2))g+=`<text x="${X(y)}" y="${H-8}" text-anchor="middle">${y}</text>`;
+ g+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--axis)"/>`;
+ const ends=[];
+ for(const s of S){
+  let d='',pen=false;
+  for(const p of s.pts){if(p.v==null){pen=false;continue}d+=(pen?'L':'M')+X(p.y).toFixed(1)+','+Y(p.v).toFixed(1);pen=true}
+  g+=`<path class="ln" d="${d}" fill="none" stroke="${s.col}" stroke-width="2" ${s.s.t==='g'?'stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`;
+  for(const p of s.pts){if(p.v==null)continue;const o=p.fl.length>0;
+   g+=`<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="4" fill="${o?'var(--bg)':s.col}" stroke="${s.col}" stroke-width="2"/>`}
+  const last=[...s.pts].reverse().find(p=>p.v!=null);if(last)ends.push({y:Y(last.v),x:X(last.y),n:s.name});
+ }
+ if(lab){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  for(const e of ends){const n=e.n.length>17?e.n.slice(0,16)+'…':e.n;g+=`<text class="lab" x="${e.x+10}" y="${e.y+4}">${esc(n)}</text>`}}
+ g+=`<line id="xh" y1="${pt}" y2="${H-pb}" stroke="var(--axis)" visibility="hidden"/><rect id="hit" x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent"/>`;
+ svg.innerHTML=g;
+ const hit=$('hit'),tip=$('tip'),xh=$('xh');
+ const move=e=>{const r=svg.getBoundingClientRect(),px=e.clientX-r.left;
+  const y=Math.max(st.y0,Math.min(st.y1,Math.round(st.y0+(px-pl)/(W-pl-pr)*(st.y1-st.y0))));
+  xh.setAttribute('x1',X(y));xh.setAttribute('x2',X(y));xh.setAttribute('visibility','visible');
+  const rows=S.map(s=>{const p=s.pts.find(q=>q.y===y);return{s,p}}).filter(o=>o.p).sort((a,b)=>(b.p.v??-1e9)-(a.p.v??-1e9));
+  tip.innerHTML=`<b>${y}</b>`+rows.map(({s,p})=>`<div><span class="k"><i style="background:${s.col}"></i>${esc(s.name)}</span><span>${fmt(p.v,m.f)}${p.fl.length?' <sup>'+(p.fl[0]==='avg'?esc(p.prov+'/'+p.n+' prov.'):esc([...new Set(p.fl)].join(''))):''}${p.fl.length?'</sup>':''}</span></div>`).join('');
+  tip.style.display='block';const tw=tip.offsetWidth;let lx=X(y)+12;if(lx+tw>W)lx=X(y)-tw-12;tip.style.left=Math.max(0,lx)+'px';tip.style.top='8px'};
+ hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+ hit.addEventListener('pointerleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden')});
+}
+
+function snap(m){
+ const y=st.y1,cs=st.sel.filter(s=>s.t==='c'),w=m.w||1,ak=['EPRI','EGDI','a_USDI','a_PPPI'][w-1],an=['EPRI','EGDI','USDI','PPPI'][w-1];
+ $('snapT').textContent=`Snapshot, ${y}`;
+ $('snapH').textContent=`Index results for the selected countries in ${y}, ${SN[st.s]}. ACV ranks among all countries in brackets; C-1 shows the WPI-${w} alpha (${an}). Superscript letters mark non-published inputs (see Flags).`;
+ const cols=[...[1,2,3,4].map(n=>[`ACV_WP${n}_${st.s}`,`ACV WPI-${n}`,n>2?4:3,[['EPRI','EGDI','USDI','PPPI'][n-1],...C2D,...C3D],1]),
+  [ak,`C-1 (${an})`,w>2?'p':3,[an]],['C2','C-2',3,C2D],['C3','C-3 (AUTI)',3,C3D],['DYI','DYI',2,C2D]];
+ let h=`<thead><tr><th>Country</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
+ for(const s of cs){const r=get(s.id,y);if(!r)continue;
+  h+=`<tr><td>${esc(r.country)}</td>`+cols.map(([k,,f,dp,isR])=>{const fl=[...new Set(dp.map(d=>r[d+'_flag']).filter(x=>x&&x!=='P'&&x!=='M'))].join('');const rk=isR&&r[k]!=null?rankOf(s.id,y,k):null;
+   return `<td class="${r[k]==null?'na':''}">${fmt(r[k],f)}${fl?`<sup>${esc(fl)}</sup>`:''}${rk?` <span style="color:var(--mute)">(${rk[0]})</span>`:''}</td>`}).join('')+'</tr>'}
+ $('snap').innerHTML=h+'</tbody>';
+}
+
+let RES=[];
+function table(S,m,lab){
+ const ys=[];for(let y=st.y1;y>=st.y0;y--)ys.push(y);
+ $('res').innerHTML=`<thead><tr><th>Year</th>${S.map(s=>`<th>${esc(s.name)}</th>`).join('')}</tr></thead><tbody>`+
+  ys.map(y=>`<tr><td>${y}</td>`+S.map(s=>{const p=s.pts.find(q=>q.y===y);const fl=p&&p.fl.length&&p.fl[0]!=='avg'?[...new Set(p.fl)].join(''):'';return `<td class="${p&&p.v!=null?'':'na'}">${p?fmt(p.v,m.f):'–'}${fl?`<sup>${esc(fl)}</sup>`:''}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ RES=[['series','iso3','region','subregion','year','measure','value','flags','status']];
+ for(const s of S)for(const p of s.pts){const c=s.s.t==='c'?get(s.s.id,p.y):null;
+  RES.push([s.name,c?c.iso3:'',c?c.region:'',c?c.subregion:'',p.y,lab,p.v??'',s.s.t==='c'?[...new Set(p.fl)].join(''):`${p.n} of ${p.of} countries; ${p.prov} provisional`,c?c.status:''])}
+}
+
+const csv=rows=>rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')+'\r\n';
+let DL=null;const dlp=window.claude&&window.claude.use?window.claude.use('downloads').then(d=>DL=d).catch(()=>null):Promise.resolve(null);
+async function saveFile(name,data){
+ $('msg').textContent='';
+ if(DL){try{await DL.save({filename:name,data});$('msg').textContent=`Saved ${name}.`}catch(e){$('msg').textContent=e&&e.code==='declined'?'Download cancelled.':`Download not available here (${e&&e.code||'error'}). Use Copy results instead.`}return}
+ try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent=`Downloading ${name}.`}
+ catch(e){$('msg').textContent='Download not available here. Use Copy results instead.'}
+}
+const stamp=()=>`${st.y0}-${st.y1}`;
+$('dlRes').addEventListener('click',()=>saveFile(`acv_query_${col(M[st.m])}_${stamp()}.csv`,csv(RES)));
+$('dlAll').addEventListener('click',()=>{const cs=st.sel.filter(s=>s.t==='c').map(s=>s.id);if(!cs.length){$('msg').textContent='Add at least one country.';return}
+ const out=[COLS];for(const iso of cs)for(let y=st.y0;y<=st.y1;y++){const r=get(iso,y);if(r)out.push(COLS.map(k=>r[k]))}
+ saveFile(`acv_selection_${stamp()}.csv`,csv(out))});
+$('cpRes').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(csv(RES));$('msg').textContent='Results copied as CSV.'}catch(e){$('msg').textContent='Copy was blocked by the browser.'}});
+const XF='ACV_Data_2006-2025_plain.xlsx';
+$('dlX').addEventListener('click',async()=>{if(CFG.xlsxLink){window.open(CFG.xlsxLink,'_blank','noopener');return}
+ try{let r=null;for(const u of CFG.xlsx){r=await fetch(u).catch(()=>null);if(r&&r.ok)break}if(!r||!r.ok)throw 0;saveFile(XF,await r.blob())}catch(e){$('msg').textContent='Could not load the workbook file.'}});
+
+try{if(window.top!==window.self&&!/claude/.test(location.hostname)&&/^https?:/.test(location.protocol)){$('fsa').href=location.href;$('fs').hidden=false}}catch(e){}
+$('flags').innerHTML=Object.entries(FL).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+$('msel').innerHTML=[...new Set(M.map(m=>m.g))].map(g=>`<optgroup label="${g}">`+M.map((m,i)=>m.g===g?`<option value="${i}">${m.l}</option>`:'').join('')+'</optgroup>').join('');
+const Ys=[];for(let y=2006;y<=2025;y++)Ys.push(y);
+$('y0').innerHTML=$('y1').innerHTML=Ys.map(y=>`<option>${y}</option>`).join('');
+$('msel').addEventListener('change',e=>{st.m=+e.target.value;render()});
+$('y0').addEventListener('change',e=>{st.y0=+e.target.value;if(st.y0>st.y1)st.y1=st.y0;render()});
+$('y1').addEventListener('change',e=>{st.y1=+e.target.value;if(st.y1<st.y0)st.y0=st.y1;render()});
+for(const k in SC)$('s'+k).addEventListener('click',()=>{st.s=k;render()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.sel.splice(+b.dataset.i,1);render()}});
+const add=s=>{if(st.sel.some(x=>x.t===s.t&&x.id===s.id))return;if(st.sel.length>=8){$('msg').textContent='';alertMsg('Up to 8 lines: remove one first.');return}st.sel.push(s);render()};
+const alertMsg=t=>{$('chips').insertAdjacentHTML('beforeend',`<span class="hint">${esc(t)}</span>`)};
+$('cin').addEventListener('change',e=>{const v=e.target.value.trim().toLowerCase();const c=CTRY.find(x=>x.country.toLowerCase()===v||x.iso3.toLowerCase()===v);if(c){add({t:'c',id:c.iso3});e.target.value=''}});
+$('gsel').addEventListener('change',e=>{if(e.target.value)add({t:'g',id:e.target.value});e.target.value=''});
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+
+(async()=>{
+ try{
+  const ip=INL('pop-data'),pp=ip?Promise.resolve(ip):fetch('data/pop.json').then(r=>r.json()).catch(()=>({}));let A=INL('acv-data');
+  if(!A){const r=await fetch('data/acv.json');const reader=r.body.getReader();let got=0,parts=[];
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;$('loading').textContent=`Loading data… ${(got/1e6).toFixed(1)} MB`}
+  A=JSON.parse(await new Blob(parts).text());}COLS=A[0];
+  ROWS=A.slice(1).map(a=>Object.fromEntries(COLS.map((k,i)=>[k,a[i]])));
+  for(const r of ROWS)(BY[r.iso3]=BY[r.iso3]||{})[r.year]=r;
+  CTRY=Object.values(BY).map(o=>o[2025]).sort((a,b)=>a.country.localeCompare(b.country));
+  $('clist').innerHTML=CTRY.map(c=>`<option value="${esc(c.country)}"></option>`).join('');
+  const regs=[...new Set(CTRY.map(c=>c.region))].sort();
+  $('gsel').innerHTML+=regs.map(g=>`<optgroup label="${esc(g)}"><option value="${esc(g)}">${esc(g)} (all)</option>`+[...new Set(CTRY.filter(c=>c.region===g).map(c=>c.subregion))].sort().map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+'</optgroup>').join('');
+  POP=await pp;
+  st.sel=st.sel.filter(s=>s.t==='g'||BY[s.id]);
+  $('loading').remove();render();
+ }catch(e){$('loading').textContent='The data file could not be loaded.'}
+})();
+}
+</script>
+</body>
+</html>
